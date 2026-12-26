@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Renders assets/stats.svg and assets/langs.svg in the profile's glass style.
+"""Render the profile's GitHub activity and language cards.
 
 Reads public data through the GitHub GraphQL API (GITHUB_TOKEN, USERNAME).
 Runs daily from .github/workflows/stats.yml, so the cards never depend on a
@@ -18,7 +18,7 @@ ASSETS = pathlib.Path(__file__).resolve().parent.parent / "assets"
 QUERY = """
 query($login: String!, $after: String) {
   user(login: $login) {
-    contributionsCollection { totalCommitContributions restrictedContributionsCount }
+    contributionsCollection { totalCommitContributions }
     pullRequests { totalCount }
     issues { totalCount }
     repositoriesContributedTo(contributionTypes: [COMMIT, PULL_REQUEST, ISSUE]) { totalCount }
@@ -36,18 +36,13 @@ query($login: String!, $after: String) {
 }
 """
 
-W, H = 590, 200
+W, H = 400, 244
 STYLE = (
     "text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}"
-    ".t{fill:#fff;font-size:18px;font-weight:600}.k{fill:#fff;fill-opacity:.62;font-size:14px}"
-    ".v{fill:#fff;font-size:14px;font-weight:600}"
+    ".t{fill:#f4f7f8;font-size:20px;font-weight:700}"
+    ".k{fill:#c0cbd0;font-size:16px}"
+    ".v{fill:#67efff;font-size:16px;font-weight:600}"
 )
-DEFS = """<defs>
-<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1.3" fill="#fff" fill-opacity=".16"/></pattern>
-<radialGradient id="vignette" cx=".5" cy=".5" r=".75"><stop offset="0" stop-color="#1c1c22"/><stop offset="1" stop-color="#0b0b0e"/></radialGradient>
-<linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<clipPath id="outer"><rect width="{w}" height="{h}" rx="22"/></clipPath>
-</defs>"""
 
 
 def graphql(after=None):
@@ -85,7 +80,7 @@ def fetch():
     c = user["contributionsCollection"]
     return {
         "stars": sum(r["stargazerCount"] for r in repos),
-        "commits": c["totalCommitContributions"] + c["restrictedContributionsCount"],
+        "commits": c["totalCommitContributions"],
         "prs": user["pullRequests"]["totalCount"],
         "issues": user["issues"]["totalCount"],
         "contributed": user["repositoriesContributedTo"]["totalCount"],
@@ -95,47 +90,45 @@ def fetch():
 def card(title, inner):
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
-        f"<style>{STYLE}</style>{DEFS.format(w=W, h=H)}"
-        f'<g clip-path="url(#outer)"><rect width="{W}" height="{H}" fill="url(#vignette)"/>'
-        f'<rect width="{W}" height="{H}" fill="url(#dots)"/>'
-        f'<rect width="{W}" height="{H * 0.45}" fill="url(#shine)"/>'
-        f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="22" fill="none" stroke="#fff" stroke-opacity=".14"/>'
-        f'<text class="t" x="28" y="42">{escape(title)}</text>{inner}</g></svg>\n'
+        f"<style>{STYLE}</style>"
+        f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="12" fill="#0c1012" stroke="#264149"/>'
+        f'<path d="M24 55H{W - 24}" stroke="#264149"/>'
+        f'<text class="t" x="24" y="36">{escape(title)}</text>{inner}</svg>\n'
     )
 
 
 def stats_svg(s):
     rows = [
         ("Total stars", s["stars"]),
-        ("Commits this year", s["commits"]),
+        ("Commit contributions", s["commits"]),
         ("Pull requests", s["prs"]),
         ("Issues", s["issues"]),
-        ("Contributed to", s["contributed"]),
+        ("Repositories contributed to", s["contributed"]),
     ]
     inner = ""
     for i, (key, value) in enumerate(rows):
-        y = 76 + i * 25
-        inner += f'<text class="k" x="28" y="{y}">{key}</text>'
-        inner += f'<text class="v" x="{W - 28}" y="{y}" text-anchor="end">{value:,}</text>'
-    return card(f"{USER}'s GitHub stats", inner)
+        y = 88 + i * 30
+        inner += f'<text class="k" x="24" y="{y}">{key}</text>'
+        inner += f'<text class="v" x="{W - 24}" y="{y}" text-anchor="end">{value:,}</text>'
+    return card("GitHub activity", inner)
 
 
 def langs_svg(langs):
     total = sum(size for _, (size, _) in langs) or 1
-    bar_w, x = W - 56, 28.0
-    inner = '<clipPath id="bar"><rect x="28" y="62" width="%d" height="10" rx="5"/></clipPath><g clip-path="url(#bar)">' % bar_w
+    bar_w, x = W - 48, 24.0
+    inner = f'<clipPath id="bar"><rect x="24" y="69" width="{bar_w}" height="8" rx="4"/></clipPath>'
+    inner += '<g clip-path="url(#bar)">'
     for _, (size, color) in langs:
         w = bar_w * size / total
-        inner += f'<rect x="{x:.1f}" y="62" width="{w + 0.5:.1f}" height="10" fill="{color}"/>'
+        inner += f'<rect x="{x:.1f}" y="69" width="{w + 0.5:.1f}" height="8" fill="{color}"/>'
         x += w
     inner += "</g>"
     for i, (name, (size, color)) in enumerate(langs):
-        cx = 28 + (i % 2) * (W - 56) / 2
-        cy = 104 + (i // 2) * 30
-        inner += f'<circle cx="{cx + 6}" cy="{cy - 5}" r="6" fill="{color}"/>'
-        inner += f'<text class="v" x="{cx + 20}" y="{cy}">{escape(name)}</text>'
-        inner += f'<text class="k" x="{cx + (W - 56) / 2 - 16}" y="{cy}" text-anchor="end">{100 * size / total:.1f}%</text>'
-    return card("Most used languages", inner)
+        y = 102 + i * 23
+        inner += f'<circle cx="29" cy="{y - 5}" r="5" fill="{color}"/>'
+        inner += f'<text class="k" x="42" y="{y}">{escape(name)}</text>'
+        inner += f'<text class="v" x="{W - 24}" y="{y}" text-anchor="end">{100 * size / total:.1f}%</text>'
+    return card("Repository languages", inner)
 
 
 def main():
