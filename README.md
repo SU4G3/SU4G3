@@ -1,18 +1,21 @@
-<div align="center">
+<img src="assets/profile-banner.webp" width="100%" alt="surge (SU4G3) beside a metallic voxel cube with cyan lighting">
 
-<img src="assets/header.svg" width="100%" alt="surge — cybersecurity geek · minecraft modder"/>
+I build open-source Android apps and Minecraft mods, with a focus on privacy and performance.
 
-<img src="https://komarev.com/ghpvc/?username=SU4G3&style=for-the-badge&color=4c1d95&label=profile+views" alt="profile views"/>
-<img src="https://img.shields.io/github/followers/SU4G3?style=for-the-badge&color=7c3aed&labelColor=1e1b4b&label=followers" alt="followers"/>
-<img src="https://img.shields.io/github/stars/SU4G3?style=for-the-badge&color=0891b2&labelColor=083344&label=stars" alt="stars"/>
+[Telegram](https://t.me/sssurgeee)
 
-<br/><br/>
+## Projects
 
-<img src="assets/stack.svg" width="100%" alt="Java · JavaScript · Python · Shell · Gradle · Fabric · NeoForge · Mixin · Sodium · Cloudflare Workers"/>
+| Project | What it does |
+| --- | --- |
+| **[Ayuless](https://github.com/SU4G3/Ayuless)** | Unofficial Telegram client for Android with message filters and UnifiedPush. [Releases](https://github.com/SU4G3/Ayuless/releases) |
+| **[OpSec Enhanced](https://github.com/SU4G3/OpSec-Enhanced)** | Client privacy mod for Minecraft on Fabric and NeoForge. [Releases](https://github.com/SU4G3/OpSec-Enhanced/releases) |
+| **[surgeon](https://github.com/SU4G3/surgeon)** | Sodium add-on that caches chunk meshes on disk so revisited terrain can load without remeshing. |
+| **[classic zoom](https://github.com/SU4G3/classic-zoom)** | Scroll-adjustable zoom mod for Horizon, the Rust rewrite of Minecraft Java Edition. |
 
-<br/><br/>
-
-<img src="assets/stats.svg" width="49%" alt="GitHub stats"/>
-<img src="assets/langs.svg" width="49%" alt="most used languages"/>
-
-</div>
+<details>
+<summary>GitHub activity</summary>
+<br>
+<img src="assets/stats.svg" width="48%" alt="GitHub contribution statistics">
+<img src="assets/langs.svg" width="48%" alt="Languages used across public repositories">
+</details>
